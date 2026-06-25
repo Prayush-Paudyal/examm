@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+{% block title %}Register - {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <h3 class="mb-3 text-center">Create Your Account</h3>
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Full Name</label>
+              {{ form.full_name|add_class:"form-control" }}
+              {{ form.full_name.errors }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Username</label>
+              {{ form.username|add_class:"form-control" }}
+              {{ form.username.errors }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email</label>
+              {{ form.email|add_class:"form-control" }}
+              {{ form.email.errors }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Phone Number</label>
+              {{ form.phone_number|add_class:"form-control" }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Date of Birth</label>
+              {{ form.date_of_birth|add_class:"form-control" }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">School / College</label>
+              {{ form.school_college|add_class:"form-control" }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Password</label>
+              {{ form.password1|add_class:"form-control" }}
+              {{ form.password1.errors }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Confirm Password</label>
+              {{ form.password2|add_class:"form-control" }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Profile Photo (optional)</label>
+              {{ form.profile_photo|add_class:"form-control" }}
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 mt-4">Register</button>
+        </form>
+        <p class="text-center mt-3 mb-0">Already have an account? <a href="{% url 'accounts:login' %}">Login</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

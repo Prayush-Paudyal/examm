@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Subjects{% endblock %}
+{% block content %}
+<h2 class="mb-4">Subjects & Chapters</h2>
+<div class="accordion" id="subjectAccordion">
+  {% for subject in subjects %}
+  <div class="accordion-item">
+    <h2 class="accordion-header">
+      <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button"
+              data-bs-toggle="collapse" data-bs-target="#sub{{ subject.id }}">
+        {{ subject.name }} <span class="badge bg-secondary ms-2">{{ subject.chapters.count }} chapters</span>
+      </button>
+    </h2>
+    <div id="sub{{ subject.id }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}"
+         data-bs-parent="#subjectAccordion">
+      <div class="accordion-body">
+        <ul class="list-group list-group-flush">
+          {% for chapter in subject.chapters.all %}
+            <li class="list-group-item">{{ chapter.name }}</li>
+          {% empty %}
+            <li class="list-group-item text-muted">No chapters added yet.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

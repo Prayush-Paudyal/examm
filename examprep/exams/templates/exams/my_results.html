@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}My Results{% endblock %}
+{% block content %}
+<h2 class="mb-4">My Exam History</h2>
+<div class="table-responsive">
+  <table class="table table-hover">
+    <thead><tr><th>Exam</th><th>Correct</th><th>Wrong</th><th>Skipped</th><th>%</th><th>Rank</th><th>Date</th></tr></thead>
+    <tbody>
+    {% for r in results %}
+      <tr style="cursor:pointer;" onclick="window.location='{% url 'exams:result_detail' r.attempt.id %}'">
+        <td>{{ r.exam.title }}</td>
+        <td>{{ r.correct_count }}</td>
+        <td>{{ r.wrong_count }}</td>
+        <td>{{ r.skipped_count }}</td>
+        <td>{{ r.percentage|floatformat:1 }}%</td>
+        <td>{{ r.rank|default:"-" }}</td>
+        <td>{{ r.created_at|date:"M d, Y H:i" }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" class="text-muted">You haven't attempted any exams yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

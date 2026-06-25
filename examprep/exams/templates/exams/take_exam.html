@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block title %}{{ attempt.exam.title }} - Question {{ question_number }}{% endblock %}
+
+{% block extra_head %}
+<style>
+  body { overflow-x: hidden; }
+  #examWrapper { user-select: none; }
+  .option-card { cursor: pointer; transition: all .15s ease; }
+  .option-card:hover { border-color: #0d6efd; transform: translateY(-1px); }
+  .option-card.selected { border-color: #0d6efd; background: rgba(13,110,253,.08); }
+  #timerBadge.danger { background: #dc3545 !important; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%{opacity:1;} 50%{opacity:.5;} 100%{opacity:1;} }
+  #violationToast { position: fixed; top: 80px; right: 20px; z-index: 2000; max-width: 320px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="examWrapper" oncontextmenu="return false;" onpaste="return false;" oncopy="return false;" oncut="return false;">
+
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h5 class="mb-0">{{ attempt.exam.title }}</h5>
+    <div class="d-flex align-items-center gap-3">
+      <span class="badge bg-primary fs-6">Question {{ question_number }} / {{ total_questions }}</span>
+      <span id="timerBadge" class="badge bg-success fs-6"><i class="bi bi-stopwatch"></i> <span id="timerText">--:--</span></span>
+    </div>
+  </div>
+
+  <div class="progress mb-4" style="height:6px;">
+    <div class="progress-bar" role="progressbar" style="width: {% widthratio question_number total_questions 100 %}%;"></div>
+  </div>
+
+  <div id="violationToast"></div>
+
+  <div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+      <h5 class="mb-4">{{ question.text }}</h5>
+
+      <form id="answerForm">
+        <div class="row g-3">
+          {% for option in options %}
+            <div class="col-12">
+              <div class="card option-card p-3" data-option-id="{{ option.id }}">
+                <strong>{{ option.label }}.</strong> {{ option.text }}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="d-flex justify-content-between mt-4">
+          <small class="text-muted">You cannot go back once you move to the next question.</small>
+          <button type="submit" id="nextBtn" class="btn btn-primary px-4" disabled>
+            {% if question_number == total_questions %}Submit Exam{% else %}Save & Next{% endif %}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const attemptId = {{ attempt.id }};
+  const questionId = {{ question.id }};
+  let timeRemaining = {{ time_remaining_seconds }};
+  const warningThresholds = new Set({{ warning_thresholds|safe }});
+  let selectedOptionId = null;
+  let questionStartTime = Date.now();
+  let submitting = false;
+
+  const timerText = document.getElementById('timerText');
+  const timerBadge = document.getElementById('timerBadge');
+  const nextBtn = document.getElementById('nextBtn');
+  const toastContainer = document.getElementById('violationToast');
+
+  function formatTime(s) {
+    const m = Math.floor(s / 60), sec = s % 60;
+    return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+  }
+
+  function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+  }
+  const csrftoken = getCookie('csrftoken');
+
+  function showToast(message, isDanger) {
+    const div = document.createElement('div');
+    div.className = `alert alert-${isDanger ? 'danger' : 'warning'} shadow`;
+    div.innerText = message;
+    toastContainer.appendChild(div);
+    setTimeout(() => div.remove(), 5000);
+  }
+
+  // ---------------- TIMER ----------------
+  function tick() {
+    if (timeRemaining <= 0) {
+      clearInterval(timerInterval);
+      autoSubmitOnTimeout();
+      return;
+    }
+    timeRemaining -= 1;
+    timerText.textContent = formatTime(timeRemaining);
+    if (warningThresholds.has(timeRemaining)) {
+      const mins = Math.round(timeRemaining / 60);
+      showToast(mins >= 1 ? `Only ${mins} minute(s) left!` : `Less than a minute left!`, true);
+    }
+    if (timeRemaining <= 60) timerBadge.classList.add('danger');
+  }
+  timerText.textContent = formatTime(timeRemaining);
+  const timerInterval = setInterval(tick, 1000);
+
+  function autoSubmitOnTimeout() {
+    submitAnswer(null); // server will detect time is up and auto-submit/redirect
+  }
+
+  // ---------------- OPTION SELECTION ----------------
+  document.querySelectorAll('.option-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      selectedOptionId = card.dataset.optionId;
+      nextBtn.disabled = false;
+    });
+  });
+
+  document.getElementById('answerForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    submitAnswer(selectedOptionId);
+  });
+
+  function submitAnswer(optionId) {
+    if (submitting) return;
+    submitting = true;
+    nextBtn.disabled = true;
+    const timeTaken = Math.round((Date.now() - questionStartTime) / 1000);
+
+    fetch(`/exams/attempt/${attemptId}/submit-answer/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+      body: JSON.stringify({ question_id: questionId, option_id: optionId, time_taken_seconds: timeTaken }),
+    })
+      .then(r => r.json())
+      .then(data => {
+        clearInterval(timerInterval);
+        if (data.redirect) {
+          window.location.href = data.redirect;
+        } else if (data.error) {
+          showToast(data.error, true);
+          submitting = false;
+          nextBtn.disabled = false;
+        } else {
+          window.location.reload(); // loads next question (server renders next index)
+        }
+      })
+      .catch(() => { submitting = false; nextBtn.disabled = false; });
+  }
+
+  // ---------------- ANTI-CHEAT ----------------
+  function reportViolation(reason) {
+    fetch(`/exams/attempt/${attemptId}/violation/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+      body: JSON.stringify({ reason }),
+    })
+      .then(r => r.json())
+      .then(data => {
+        if (data.terminated) {
+          clearInterval(timerInterval);
+          showToast('Exam terminated due to repeated rule violations.', true);
+          setTimeout(() => window.location.href = data.redirect, 1500);
+        } else if (typeof data.warnings_remaining === 'number') {
+          showToast(`Warning: suspicious activity detected. ${data.warnings_remaining} warning(s) remaining before auto-submission.`, true);
+        }
+      });
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) reportViolation('tab_switch_or_minimize');
+  });
+  window.addEventListener('blur', () => reportViolation('window_blur'));
+
+  document.addEventListener('keydown', (e) => {
+    // Block common cheat-shortcuts: devtools, view-source, save, print, copy
+    const blocked = (
+      e.key === 'F12' ||
+      (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase())) ||
+      (e.ctrlKey && ['u', 's', 'p', 'c'].includes(e.key.toLowerCase()))
+    );
+    if (blocked) {
+      e.preventDefault();
+      reportViolation('blocked_shortcut:' + e.key);
+    }
+  });
+
+  // Prevent browser back button from leaving the exam silently
+  history.pushState(null, '', location.href);
+  window.addEventListener('popstate', () => {
+    history.pushState(null, '', location.href);
+    reportViolation('back_button');
+  });
+
+  // Warn before any accidental refresh/close
+  window.addEventListener('beforeunload', function (e) {
+    if (!submitting) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
+  // Request fullscreen mode
+  function goFullscreen() {
+    const el = document.documentElement;
+    if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  }
+  goFullscreen();
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) reportViolation('exited_fullscreen');
+  });
+})();
+</script>
+{% endblock %}

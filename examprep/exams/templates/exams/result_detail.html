@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Result - {{ result.exam.title }}{% endblock %}
+{% block content %}
+
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-body text-center p-5">
+    <h2>{{ result.exam.title }}</h2>
+    {% if attempt.status == 'terminated' %}
+      <p class="text-danger fw-bold"><i class="bi bi-exclamation-triangle"></i> Exam Terminated due to rule violations</p>
+    {% elif attempt.status == 'auto_submitted' %}
+      <p class="text-warning fw-bold">Auto-submitted (time expired)</p>
+    {% endif %}
+    <h1 class="display-3 fw-bold text-primary">{{ result.percentage|floatformat:1 }}%</h1>
+    <p class="text-muted">Rank: <strong>#{{ result.rank }}</strong> out of {{ result.exam.results.count }} attempts</p>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card text-center border-0 shadow-sm"><div class="card-body">
+      <h4 class="text-success">{{ result.correct_count }}</h4><small>Correct</small>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center border-0 shadow-sm"><div class="card-body">
+      <h4 class="text-danger">{{ result.wrong_count }}</h4><small>Wrong</small>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center border-0 shadow-sm"><div class="card-body">
+      <h4 class="text-secondary">{{ result.skipped_count }}</h4><small>Skipped</small>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center border-0 shadow-sm"><div class="card-body">
+      <h4>{{ result.total_marks_obtained }}</h4><small>Marks Obtained</small>
+    </div></div>
+  </div>
+</div>
+
+<h5>Subject-wise Performance</h5>
+<div class="table-responsive">
+  <table class="table">
+    <thead><tr><th>Subject</th><th>Correct</th><th>Total</th><th>%</th></tr></thead>
+    <tbody>
+    {% for subj, stats in breakdown.items %}
+      <tr>
+        <td>{{ subj }}</td>
+        <td>{{ stats.correct }}</td>
+        <td>{{ stats.total }}</td>
+        <td>{% widthratio stats.correct stats.total 100 %}%</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<a href="{% url 'exams:exam_list' %}" class="btn btn-outline-primary mt-3">Back to Exams</a>
+{% endblock %}

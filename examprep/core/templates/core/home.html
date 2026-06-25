@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ SITE_NAME }} - Crack Your Science Entrance Exam{% endblock %}
+{% block content %}
+
+<div class="p-5 mb-4 rounded-4 text-white" style="background:linear-gradient(120deg,#0d2b4e,#1d6fa5);">
+  <div class="row align-items-center">
+    <div class="col-lg-7">
+      <h1 class="display-5 fw-bold">Prepare. Practice. Pass.</h1>
+      <p class="lead mt-3">Chapter-wise MCQ practice, full mock exams with real exam-hall conditions,
+      detailed analytics, and live leaderboards — built for Physics, Chemistry, Biology, Mathematics
+      and General Science entrance aspirants.</p>
+      {% if not user.is_authenticated %}
+        <a href="{% url 'accounts:register' %}" class="btn btn-warning btn-lg mt-2">Get Started Free</a>
+      {% else %}
+        <a href="{% url 'exams:dashboard' %}" class="btn btn-warning btn-lg mt-2">Go to Dashboard</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<h3 class="mb-3"><i class="bi bi-journal-bookmark"></i> Subjects</h3>
+<div class="row g-3 mb-5">
+  {% for subject in subjects %}
+    <div class="col-6 col-md-4 col-lg-3">
+      <div class="card h-100 text-center shadow-sm border-0">
+        <div class="card-body">
+          <i class="bi {{ subject.icon_class|default:'bi-atom' }} fs-1 text-primary"></i>
+          <h6 class="mt-2">{{ subject.name }}</h6>
+          <small class="text-muted">{{ subject.chapters.count }} chapters</small>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-muted">Subjects will appear here once the admin adds them.</p>
+  {% endfor %}
+</div>
+
+<h3 class="mb-3"><i class="bi bi-clipboard-check"></i> Featured Practice Exams</h3>
+<div class="row g-3">
+  {% for exam in featured_exams %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card h-100 shadow-sm border-0">
+        <div class="card-body d-flex flex-column">
+          <h5 class="card-title">{{ exam.title }}</h5>
+          <p class="card-text text-muted small flex-grow-1">{{ exam.description|truncatewords:18 }}</p>
+          <p class="small mb-3">
+            <i class="bi bi-clock"></i> {{ exam.duration_minutes }} min &nbsp;
+            <i class="bi bi-list-ol"></i> {{ exam.total_questions }} Qs &nbsp;
+            <i class="bi bi-star"></i> {{ exam.total_marks }} marks
+          </p>
+          {% if user.is_authenticated %}
+            <a href="{% url 'exams:exam_start' exam.id %}" class="btn btn-primary mt-auto">Start Exam</a>
+          {% else %}
+            <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary mt-auto">Login to Start</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-muted">No exams published yet.</p>
+  {% endfor %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard{% endblock %}
+{% block content %}
+<h2 class="mb-4">Leaderboard</h2>
+
+<div class="btn-group mb-4">
+  <a href="?period=weekly" class="btn btn-outline-primary {% if period == 'weekly' %}active{% endif %}">Weekly</a>
+  <a href="?period=monthly" class="btn btn-outline-primary {% if period == 'monthly' %}active{% endif %}">Monthly</a>
+  <a href="?period=all_time" class="btn btn-outline-primary {% if period == 'all_time' %}active{% endif %}">All Time</a>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-hover">
+    <thead><tr><th>Rank</th><th>Student</th><th>Score</th></tr></thead>
+    <tbody>
+    {% for entry in entries %}
+      <tr {% if entry.student == user %}class="table-warning"{% endif %}>
+        <td>
+          {% if entry.rank == 1 %}🥇{% elif entry.rank == 2 %}🥈{% elif entry.rank == 3 %}🥉{% else %}#{{ entry.rank }}{% endif %}
+        </td>
+        <td>{{ entry.student.get_full_name|default:entry.student.username }}</td>
+        <td>{{ entry.score|floatformat:1 }}%</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="3" class="text-muted">Leaderboard hasn't been generated for this period yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="text-muted small">Leaderboards are rebuilt periodically by the
+  <code>generate_leaderboard</code> management command (e.g. via a daily cron job).</p>
+{% endblock %}

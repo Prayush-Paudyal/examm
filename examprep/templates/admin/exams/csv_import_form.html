@@ -1,0 +1,11 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <input type="submit" value="Upload" class="default">
+</form>
+<p>Expected CSV header row:</p>
+<pre>subject,chapter,question,option_a,option_b,option_c,option_d,correct_answer,difficulty,marks,explanation</pre>
+{% endblock %}

@@ -1,0 +1,37 @@
+/* ExamPrep Science - custom theme on top of Bootstrap 5 */
+
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background-color: var(--bs-body-bg);
+}
+
+.navbar-brand {
+  letter-spacing: .3px;
+}
+
+.card {
+  border-radius: 14px;
+}
+
+.btn {
+  border-radius: 8px;
+}
+
+.option-card {
+  border-radius: 10px;
+}
+
+/* Dark mode tuning */
+[data-bs-theme="dark"] .card {
+  background-color: #1c1f26;
+}
+
+[data-bs-theme="dark"] body {
+  background-color: #12141a;
+}
+
+/* Mobile tweaks */
+@media (max-width: 576px) {
+  .display-5 { font-size: 1.8rem; }
+  .display-3 { font-size: 2.4rem; }
+}

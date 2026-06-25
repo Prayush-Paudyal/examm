@@ -1,0 +1,6 @@
+subject,chapter,question,option_a,option_b,option_c,option_d,correct_answer,difficulty,marks,explanation
+Physics,Mechanics,What is the SI unit of mass?,Kilogram,Newton,Joule,Watt,A,easy,1,The kilogram (kg) is the SI base unit of mass.
+Physics,Electricity,What is the unit of electrical resistance?,Volt,Ohm,Ampere,Watt,B,easy,1,Resistance is measured in Ohms.
+Chemistry,Chemical Bonding,Which bond involves sharing of electron pairs?,Ionic Bond,Covalent Bond,Metallic Bond,Hydrogen Bond,B,medium,2,Covalent bonds form via shared electron pairs.
+Mathematics,Algebra,Solve for x: 2x + 4 = 10,2,3,4,5,B,easy,1,2x=6 so x=3.
+Biology,Genetics,What carries genetic information in cells?,Ribosome,Mitochondria,DNA,Golgi Body,C,easy,1,DNA stores and transmits genetic information.

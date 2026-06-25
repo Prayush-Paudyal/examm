@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+{% block title %}Login - {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-5">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <h3 class="mb-3 text-center">Login</h3>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label">Username</label>
+            {{ form.username|add_class:"form-control" }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            {{ form.password|add_class:"form-control" }}
+          </div>
+          {% if form.errors %}
+            <div class="alert alert-danger">Invalid username or password.</div>
+          {% endif %}
+          <button type="submit" class="btn btn-primary w-100">Login</button>
+        </form>
+        <div class="d-flex justify-content-between mt-3">
+          <a href="{% url 'accounts:password_reset' %}">Forgot password?</a>
+          <a href="{% url 'accounts:register' %}">Create account</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
